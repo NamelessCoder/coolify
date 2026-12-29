@@ -3,16 +3,15 @@
 use App\Livewire\SettingsDropdown;
 use App\Models\User;
 use App\Services\ChangelogService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 
-it('opens the changelog modal with its entries from the sidebar trigger', function () {
-    $user = new User(['email' => 'test@example.com']);
-    $user->id = 1;
+uses(RefreshDatabase::class);
 
-    Auth::setUser($user);
+it('opens the changelog modal with its entries from the sidebar trigger', function () {
+    $this->actingAs(User::factory()->create());
 
     app()->instance(ChangelogService::class, new class extends ChangelogService
     {
@@ -43,10 +42,7 @@ it('opens the changelog modal with its entries from the sidebar trigger', functi
 });
 
 it('does not load or render the changelog until the modal opens', function () {
-    $user = new User(['email' => 'test@example.com']);
-    $user->id = 1;
-
-    Auth::setUser($user);
+    $this->actingAs(User::factory()->create());
 
     $service = new class extends ChangelogService
     {
