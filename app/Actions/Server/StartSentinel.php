@@ -70,6 +70,11 @@ class StartSentinel
             'GEOIP_REFRESH_DAYS' => (string) ($settings->geoip_refresh_days ?: 30),
             'TRAFFIC_IP_MODE' => TrafficIpMode::forServer($server)->value,
         ];
+        if (filled($settings->traffic_excluded_user_agents)) {
+            $lines = preg_split('/\r\n|\r|\n/', $settings->traffic_excluded_user_agents);
+            $env['TRAFFIC_EXCLUDE_USER_AGENTS'] = json_encode($lines, JSON_THROW_ON_ERROR);
+        }
+
         $license = data_get($settings, 'geoip_maxmind_license_key');
         if ($settings->is_geoip_enabled && filled($license)) {
             $env['GEOIP_MAXMIND_LICENSE_KEY'] = $license;

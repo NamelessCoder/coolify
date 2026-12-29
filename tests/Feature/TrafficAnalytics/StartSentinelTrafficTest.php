@@ -45,6 +45,7 @@ it('produces traffic + geoip env when enabled', function () {
     expect($env['GEOIP_REFRESH_DAYS'])->toBe('30');
     expect($env['GEOIP_MAXMIND_LICENSE_KEY'])->toBe('lic');
     expect($env['TRAFFIC_IP_MODE'])->toBe('full');
+    expect($env)->not->toHaveKey('TRAFFIC_EXCLUDE_USER_AGENTS');
     expect($env)->toHaveKey('TRAFFIC_ACCESS_LOG_PATH');
 });
 
@@ -56,6 +57,17 @@ it('passes the saved client IP mode as sentinel env', function (string $mode) {
 
     expect(StartSentinel::sentinelTrafficEnvironment($server->fresh())['TRAFFIC_IP_MODE'])->toBe($mode);
 })->with(['anonymized', 'off']);
+
+it('passes User-Agent patterns as a single JSON environment value', function () {
+    $server = trafficProxyServer($this);
+    $server->settings->is_traffic_analytics_enabled = true;
+    $server->settings->traffic_excluded_user_agents = "UptimeRobot\r\nCustom, Monitor";
+    $server->settings->save();
+
+    $env = StartSentinel::sentinelTrafficEnvironment($server->fresh());
+
+    expect($env['TRAFFIC_EXCLUDE_USER_AGENTS'])->toBe('["UptimeRobot","Custom, Monitor"]');
+});
 
 it('uses the dev proxy volume for traffic logs only on the testing-host server locally', function (string $ip, string $directory) {
     config()->set('app.env', 'local');

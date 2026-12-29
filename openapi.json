@@ -23171,6 +23171,14 @@
                                                 "off"
                                             ]
                                         },
+                                        "traffic_excluded_user_agents": {
+                                            "description": "User-Agent substrings excluded at ingestion, one per line.",
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "maxLength": 4096
+                                        },
                                         "is_container_log_archive_enabled": {
                                             "description": "Sentinel keeps the logs of Coolify-managed containers in files, so they stay readable after the container is removed.",
                                             "type": "boolean"
@@ -23309,6 +23317,14 @@
                                             "anonymized",
                                             "off"
                                         ]
+                                    },
+                                    "traffic_excluded_user_agents": {
+                                        "description": "User-Agent substrings excluded at ingestion, one per line.",
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 4096
                                     },
                                     "is_container_log_archive_enabled": {
                                         "description": "Keep the logs of Coolify-managed containers after the container is removed. The size and retention limits need Sentinel 1.1.8 or later.",
@@ -34410,6 +34426,12 @@
                             "anonymized",
                             "off"
                         ]
+                    },
+                    "traffic_excluded_user_agents": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 4096,
+                        "description": "User-Agent substrings excluded at ingestion, one per line."
                     },
                     "log_archive_max_file_mb": {
                         "type": "integer"

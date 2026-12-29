@@ -5,6 +5,7 @@ namespace App\Actions\Server;
 use App\Enums\ProxyTypes;
 use App\Enums\TrafficIpMode;
 use App\Models\Server;
+use App\Models\ServerSetting;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -28,6 +29,7 @@ class UpdateTrafficAnalyticsSettings
         'geoipRefreshDays' => ['required', 'integer', 'min:1'],
         'geoipMaxmindLicenseKey' => ['nullable', 'string', 'max:255'],
         'trafficIpMode' => ['required', 'string', 'in:full,anonymized,off'],
+        'trafficExcludedUserAgents' => ServerSetting::EXCLUDED_USER_AGENTS_RULES,
     ];
 
     /**
@@ -46,6 +48,7 @@ class UpdateTrafficAnalyticsSettings
             'geoipRefreshDays' => $server->settings->geoip_refresh_days,
             'geoipMaxmindLicenseKey' => $server->settings->geoip_maxmind_license_key,
             'trafficIpMode' => TrafficIpMode::forServer($server)->value,
+            'trafficExcludedUserAgents' => $server->settings->traffic_excluded_user_agents,
         ];
     }
 
@@ -68,10 +71,11 @@ class UpdateTrafficAnalyticsSettings
         $server->settings->geoip_refresh_days = $values['geoipRefreshDays'];
         $server->settings->geoip_maxmind_license_key = $values['geoipMaxmindLicenseKey'];
         $server->settings->traffic_ip_mode = TrafficIpMode::from($values['trafficIpMode']);
+        $server->settings->traffic_excluded_user_agents = $values['trafficExcludedUserAgents'] ?? null;
         $server->settings->save();
 
         auditLog('ui.server.traffic_analytics.updated', self::auditContext($server, [
-            'changed_fields' => ['traffic_topn', 'traffic_sample_threshold', 'traffic_retention_1h_days', 'traffic_retention_1d_days', 'is_geoip_enabled', 'geoip_refresh_days', 'geoip_maxmind_license_key', 'traffic_ip_mode'],
+            'changed_fields' => ['traffic_topn', 'traffic_sample_threshold', 'traffic_retention_1h_days', 'traffic_retention_1d_days', 'is_geoip_enabled', 'geoip_refresh_days', 'geoip_maxmind_license_key', 'traffic_ip_mode', 'traffic_excluded_user_agents'],
         ]));
     }
 

@@ -110,6 +110,25 @@ it('saves the client IP mode from the sentinel form', function () {
     expect($server->settings->fresh()->traffic_ip_mode)->toBe(TrafficIpMode::Anonymized);
 });
 
+it('sets and clears the User-Agent exclusions from the traffic settings form', function () {
+    Queue::fake();
+    $server = Server::factory()->create(['team_id' => $this->team->id]);
+    $patterns = "UptimeRobot\nUptime-Kuma";
+
+    $form = Livewire::test(TrafficAnalyticsSettings::class, ['server' => $server])
+        ->set('trafficExcludedUserAgents', $patterns)
+        ->call('saveTrafficAnalyticsSettings')
+        ->assertHasNoErrors();
+
+    expect($server->settings->fresh()->traffic_excluded_user_agents)->toBe($patterns);
+
+    $form->set('trafficExcludedUserAgents', null)
+        ->call('saveTrafficAnalyticsSettings')
+        ->assertHasNoErrors();
+
+    expect($server->settings->fresh()->traffic_excluded_user_agents)->toBeNull();
+});
+
 it('rejects an unknown client IP mode', function () {
     $server = Server::factory()->create(['team_id' => $this->team->id]);
 

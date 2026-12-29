@@ -14574,6 +14574,7 @@ paths:
                   is_geoip_enabled: { type: boolean }
                   geoip_refresh_days: { type: integer }
                   traffic_ip_mode: { description: 'How Sentinel stores client IPs for the Top IPs breakdown.', type: string, enum: [full, anonymized, 'off'] }
+                  traffic_excluded_user_agents: { description: 'User-Agent substrings excluded at ingestion, one per line.', type: [string, 'null'], maxLength: 4096 }
                   is_container_log_archive_enabled: { description: 'Sentinel keeps the logs of Coolify-managed containers in files, so they stay readable after the container is removed.', type: boolean }
                   log_archive_max_file_mb: { type: integer }
                   log_archive_max_total_mb: { type: integer }
@@ -14658,6 +14659,10 @@ paths:
                   description: 'How Sentinel stores client IPs: full, anonymized (IPv4 /24, IPv6 /48), or off.'
                   type: string
                   enum: [full, anonymized, 'off']
+                traffic_excluded_user_agents:
+                  description: 'User-Agent substrings excluded at ingestion, one per line.'
+                  type: [string, 'null']
+                  maxLength: 4096
                 is_container_log_archive_enabled:
                   description: 'Keep the logs of Coolify-managed containers after the container is removed. The size and retention limits need Sentinel 1.1.8 or later.'
                   type: boolean
@@ -21963,6 +21968,11 @@ components:
             - full
             - anonymized
             - 'off'
+        traffic_excluded_user_agents:
+          description: 'User-Agent substrings excluded at ingestion, one per line.'
+          type: string
+          nullable: true
+          maxLength: 4096
         log_archive_max_file_mb:
           type: integer
         log_archive_max_total_mb:

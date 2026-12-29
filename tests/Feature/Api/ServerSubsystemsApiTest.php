@@ -448,6 +448,35 @@ describe('Sentinel API', function () {
             ->toHaveCount(1);
     })->with(['anonymized', 'off']);
 
+    test('PATCH validates and updates excluded User-Agents and restarts Sentinel', function () {
+        Queue::fake();
+        $url = "/api/v1/servers/{$this->server->uuid}/sentinel";
+        $field = 'traffic_excluded_user_agents';
+        $patterns = "UptimeRobot\nUptime-Kuma";
+
+        $this->withHeaders(serverSubsystemsHeaders())
+            ->patchJson($url, [$field => str_repeat('a', 4097)])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+        expect($this->server->settings->fresh()->{$field})->toBeNull();
+
+        $this->withHeaders(serverSubsystemsHeaders())
+            ->patchJson($url, [$field => $patterns])
+            ->assertOk()
+            ->assertJsonPath($field, $patterns);
+
+        expect($this->server->settings->fresh()->{$field})->toBe($patterns);
+        expect(Queue::pushed(JobDecorator::class, fn (JobDecorator $job): bool => $job->getAction() instanceof StartSentinel))
+            ->toHaveCount(1);
+
+        $this->withHeaders(serverSubsystemsHeaders())
+            ->patchJson($url, [$field => null])
+            ->assertOk()
+            ->assertJsonPath($field, null);
+
+        expect($this->server->settings->fresh()->{$field})->toBeNull();
+    });
+
     test('PATCH turns on Sentinel pull mode and restarts Sentinel', function () {
         Queue::fake();
 

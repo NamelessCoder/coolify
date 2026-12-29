@@ -2,7 +2,7 @@
     <form wire:submit.prevent="saveTrafficAnalyticsSettings" class="contents">
         @if ($isTrafficAnalyticsEnabled)
             <x-unsaved-bar action="saveTrafficAnalyticsSettings"
-                targets="trafficTopn,trafficSampleThreshold,trafficRetention1hDays,trafficRetention1dDays,isGeoipEnabled,geoipRefreshDays,geoipMaxmindLicenseKey,trafficIpMode" />
+                targets="trafficTopn,trafficSampleThreshold,trafficRetention1hDays,trafficRetention1dDays,isGeoipEnabled,geoipRefreshDays,geoipMaxmindLicenseKey,trafficIpMode,trafficExcludedUserAgents" />
         @endif
 
         <x-application.settings-section id="server-traffic-analytics-settings-section" title="Traffic analytics"
@@ -66,6 +66,11 @@
                     <x-forms.input canGate="update" :canResource="$server" type="password"
                         id="geoipMaxmindLicenseKey" label="MaxMind GeoIP license key" placeholder="Optional"
                         helper="Used to download the GeoLite2 database for visitor geolocation. Leave empty to use the default database source." />
+                    <div class="lg:col-span-2">
+                        <x-forms.textarea canGate="update" :canResource="$server" id="trafficExcludedUserAgents"
+                            label="Excluded User-Agents" rows="3" maxlength="4096"
+                            helper="Enter one case-insensitive substring per line, such as UptimeRobot. Matching requests are excluded from future analytics." />
+                    </div>
                 </div>
             @else
                 <x-empty size="sm" title="Traffic analytics is disabled"

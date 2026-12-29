@@ -9,6 +9,7 @@
         geoipRefreshDays: number | string | null;
         geoipMaxmindLicenseKey: string | null;
         trafficIpMode: string;
+        trafficExcludedUserAgents: string | null;
     };
     export type TrafficSettings = {
         enabled: boolean;
@@ -40,6 +41,7 @@
     import Listbox from '@/components/ui/Listbox.svelte';
     import ModalConfirmation from '@/components/ui/ModalConfirmation.svelte';
     import SettingsSection from '@/components/ui/SettingsSection.svelte';
+    import Textarea from '@/components/ui/Textarea.svelte';
     import UnsavedBar from '@/components/ui/UnsavedBar.svelte';
 
     let { serverLayout, settings, trafficEnabled, dataUrl, analytics }: {
@@ -52,7 +54,7 @@
 
     const emptyForm: TrafficSettingsForm = {
         trafficTopn: null, trafficSampleThreshold: null, trafficRetention1hDays: null, trafficRetention1dDays: null,
-        isGeoipEnabled: false, geoipRefreshDays: null, geoipMaxmindLicenseKey: null, trafficIpMode: 'full',
+        isGeoipEnabled: false, geoipRefreshDays: null, geoipMaxmindLicenseKey: null, trafficIpMode: 'full', trafficExcludedUserAgents: null,
     };
     let form = $state<TrafficSettingsForm>({ ...emptyForm });
     // The values the server last saw (the Livewire snapshot that wire:dirty compares with).
@@ -172,6 +174,11 @@
                                 <Input type="password" id="geoipMaxmindLicenseKey" label="MaxMind GeoIP license key" placeholder="Optional"
                                     helper="Used to download the GeoLite2 database for visitor geolocation. Leave empty to use the default database source."
                                     bind:value={form.geoipMaxmindLicenseKey} dirty={isDirty('geoipMaxmindLicenseKey')} />
+                                <div class="lg:col-span-2">
+                                    <Textarea id="trafficExcludedUserAgents" label="Excluded User-Agents" rows={3} maxlength={4096}
+                                        helper="Enter one case-insensitive substring per line, such as UptimeRobot. Matching requests are excluded from future analytics."
+                                        bind:value={form.trafficExcludedUserAgents} dirty={isDirty('trafficExcludedUserAgents')} />
+                                </div>
                             </div>
                         {:else}
                             <Empty size="sm" title="Traffic analytics is disabled"

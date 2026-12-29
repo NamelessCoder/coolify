@@ -21,7 +21,7 @@ class ManageServer extends RestActionTool
             'delete' => ['method' => 'DELETE', 'path' => 'servers/{uuid}', 'ability' => 'delete', 'confirm' => true, 'description' => 'delete a server without resources (the Coolify host cannot be deleted)'],
             'validate' => ['method' => 'POST', 'path' => 'servers/{uuid}/validate', 'ability' => 'write', 'description' => 'start a server validation (data: install=true also installs Docker and needs deploy ability)'],
             'get_sentinel' => ['method' => 'GET', 'path' => 'servers/{uuid}/sentinel', 'ability' => 'read', 'description' => 'Sentinel and metrics settings of a server'],
-            'update_sentinel' => ['method' => 'PATCH', 'path' => 'servers/{uuid}/sentinel', 'ability' => 'write', 'description' => 'change Sentinel settings, needs deploy ability too (data: is_build_server_sentinel_enabled turns Sentinel on or off on a build server, is_metrics_enabled, is_sentinel_debug_enabled, sentinel_metrics_refresh_rate_seconds, sentinel_metrics_history_days, sentinel_push_interval_seconds, sentinel_custom_url, traffic_*, is_geoip_enabled, geoip_refresh_days, traffic_ip_mode)'],
+            'update_sentinel' => ['method' => 'PATCH', 'path' => 'servers/{uuid}/sentinel', 'ability' => 'write', 'description' => 'change Sentinel settings, needs deploy ability too (data: is_build_server_sentinel_enabled turns Sentinel on or off on a build server, is_metrics_enabled, is_sentinel_debug_enabled, sentinel_metrics_refresh_rate_seconds, sentinel_metrics_history_days, sentinel_push_interval_seconds, sentinel_custom_url, traffic_*, is_geoip_enabled, geoip_refresh_days, traffic_ip_mode; traffic_excluded_user_agents is a newline-separated string or null)'],
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Livewire\Server;
 use App\Actions\Server\UpdateTrafficAnalyticsSettings;
 use App\Livewire\Analytics;
 use App\Models\Server;
+use App\Models\ServerSetting;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\View\View;
 use Livewire\Attributes\Validate;
@@ -41,6 +42,9 @@ class TrafficAnalyticsSettings extends Component
     #[Validate(['required', 'string', 'in:full,anonymized,off'])]
     public string $trafficIpMode = 'full';
 
+    #[Validate(ServerSetting::EXCLUDED_USER_AGENTS_RULES)]
+    public ?string $trafficExcludedUserAgents = null;
+
     public function mount(): void
     {
         $this->authorize('update', $this->server);
@@ -60,6 +64,7 @@ class TrafficAnalyticsSettings extends Component
                 'geoipRefreshDays' => $this->geoipRefreshDays,
                 'geoipMaxmindLicenseKey' => $this->geoipMaxmindLicenseKey,
                 'trafficIpMode' => $this->trafficIpMode,
+                'trafficExcludedUserAgents' => $this->trafficExcludedUserAgents,
             ]);
 
             return;

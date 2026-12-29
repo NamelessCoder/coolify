@@ -41,6 +41,7 @@ use OpenApi\Attributes as OA;
         'is_geoip_enabled' => ['type' => 'boolean'],
         'geoip_refresh_days' => ['type' => 'integer'],
         'traffic_ip_mode' => ['type' => 'string', 'enum' => ['full', 'anonymized', 'off']],
+        'traffic_excluded_user_agents' => ['type' => 'string', 'nullable' => true, 'maxLength' => 4096, 'description' => 'User-Agent substrings excluded at ingestion, one per line.'],
         'log_archive_max_file_mb' => ['type' => 'integer'],
         'log_archive_max_total_mb' => ['type' => 'integer'],
         'log_archive_retention_days' => ['type' => 'integer'],
@@ -139,6 +140,8 @@ class ServerSetting extends Model
     /** @var list<int> */
     public const array IMAGE_RESCAN_DAYS_OPTIONS = [1, 3, 7, 14, 30, 0];
 
+    public const EXCLUDED_USER_AGENTS_RULES = ['nullable', 'string', 'max:4096', 'not_regex:/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'];
+
     protected $fillable = [
         'server_id',
         'is_image_scan_enabled',
@@ -203,6 +206,7 @@ class ServerSetting extends Model
         'geoip_refresh_days',
         'geoip_maxmind_license_key',
         'traffic_ip_mode',
+        'traffic_excluded_user_agents',
         'log_archive_max_file_mb',
         'log_archive_max_total_mb',
         'log_archive_retention_days',
@@ -385,6 +389,7 @@ class ServerSetting extends Model
                 $settings->wasChanged('geoip_refresh_days') ||
                 $settings->wasChanged('geoip_maxmind_license_key') ||
                 $settings->wasChanged('traffic_ip_mode') ||
+                $settings->wasChanged('traffic_excluded_user_agents') ||
                 $settings->wasChanged('log_archive_max_file_mb') ||
                 $settings->wasChanged('log_archive_max_total_mb') ||
                 $settings->wasChanged('log_archive_retention_days')
